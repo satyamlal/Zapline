@@ -1,0 +1,6 @@
+{
+  "name": "Zapline",
+  "description": "Royal Violet multi-screen stock and crypto trading terminal with live NIFTY 50 & 50 crypto charts, TradingView-grade drawing tools, and virtual ZAP paper trading.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

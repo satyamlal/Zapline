@@ -1,0 +1,85 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: zapline-postgres
+    environment:
+      POSTGRES_USER: zapline
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-zapline}
+      POSTGRES_DB: zapline
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./infra/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U zapline"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: zapline-redis
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  market-feed-go:
+    build:
+      context: ./microservices/market-feed-go
+    container_name: zapline-market-feed-go
+    environment:
+      PORT: "8081"
+      REDIS_ADDR: "redis:6379"
+    ports:
+      - "8081:8081"
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  matching-engine-rust:
+    build:
+      context: ./microservices/matching-engine-rust
+    container_name: zapline-matching-engine-rust
+    environment:
+      PORT: "8082"
+      REDIS_URL: "redis://redis:6379"
+      POSTGRES_URL: "postgres://zapline:${POSTGRES_PASSWORD:-zapline}@postgres:5432/zapline"
+    ports:
+      - "8082:8082"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  client:
+    build:
+      context: ..
+      dockerfile: server/infra/Dockerfile.client
+    container_name: zapline-client
+    environment:
+      REDIS_URL: "redis://redis:6379"
+      MARKET_FEED_GO_URL: "http://market-feed-go:8081"
+      MATCHING_ENGINE_RUST_URL: "http://matching-engine-rust:8082"
+      NEXT_PUBLIC_CDN_URL: ${NEXT_PUBLIC_CDN_URL:-}
+    ports:
+      - "3000:3000"
+    depends_on:
+      redis:
+        condition: service_healthy
+      market-feed-go:
+        condition: service_started
+
+volumes:
+  postgres_data:
+  redis_data:

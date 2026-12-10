@@ -1,0 +1,17 @@
+node_modules/
+.next/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+
+# Agent runtime state, memory DBs, and local session artifacts
+.github/modernize/
+.ruflo/
+.claude-flow/
+.swarm/
+.agents/.cache/
+*.db
+*.sqlite
+*.sqlite3

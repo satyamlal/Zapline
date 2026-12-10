@@ -1,0 +1,5 @@
+# Exclude installed agent skills and agent rule files from GitHub language statistics
+# so the repository language bar only reflects Zapline's build languages (TypeScript/Next.js, Rust, Go, etc.).
+.agents/** linguist-vendored
+AGENTS.md linguist-documentation
+* text=auto eol=lf

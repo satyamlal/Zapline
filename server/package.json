@@ -1,0 +1,6 @@
+{
+  "name": "@zapline/server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Zapline backend services: Rust matching engine, Go market feed, Redis cache, CDN edge headers, and PostgreSQL schema"
+}
